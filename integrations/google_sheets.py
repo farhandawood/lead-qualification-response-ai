@@ -1,4 +1,3 @@
-
 import os
 import re
 import uuid
@@ -6,6 +5,7 @@ import uuid
 from pathlib import Path
 from datetime import datetime, timezone
 
+import streamlit as st
 from dotenv import load_dotenv
 from google.oauth2.service_account import Credentials
 from googleapiclient.discovery import build
@@ -21,32 +21,53 @@ SCOPES = [
     "https://www.googleapis.com/auth/spreadsheets"
 ]
 
-PROJECT_ROOT = Path(__file__).resolve().parents[1]
 
-credentials_path = Path(
-    os.getenv(
-        "GOOGLE_APPLICATION_CREDENTIALS",
-        "google-credentials.json"
-    )
+def get_streamlit_secret(key, default=None):
+    try:
+        return st.secrets.get(key, default)
+    except Exception:
+        return default
+
+
+SPREADSHEET_ID = (
+    os.getenv("GOOGLE_SHEET_ID")
+    or get_streamlit_secret("GOOGLE_SHEET_ID")
 )
-
-if not credentials_path.is_absolute():
-    credentials_path = PROJECT_ROOT / credentials_path
-
-SPREADSHEET_ID = os.getenv("GOOGLE_SHEET_ID")
 
 if not SPREADSHEET_ID:
-    raise ValueError("GOOGLE_SHEET_ID not found in .env")
+    raise ValueError("GOOGLE_SHEET_ID is missing from environment or Streamlit secrets.")
 
-if not credentials_path.exists():
-    raise FileNotFoundError(
-        f"Google credentials file not found: {credentials_path}"
+
+service_account_info = get_streamlit_secret("gcp_service_account")
+
+if service_account_info:
+    credentials = Credentials.from_service_account_info(
+        dict(service_account_info),
+        scopes=SCOPES
+    )
+else:
+    PROJECT_ROOT = Path(__file__).resolve().parents[1]
+
+    credentials_path = Path(
+        os.getenv(
+            "GOOGLE_APPLICATION_CREDENTIALS",
+            "google-credentials.json"
+        )
     )
 
-credentials = Credentials.from_service_account_file(
-    str(credentials_path),
-    scopes=SCOPES
-)
+    if not credentials_path.is_absolute():
+        credentials_path = PROJECT_ROOT / credentials_path
+
+    if not credentials_path.exists():
+        raise FileNotFoundError(
+            "Google service account credentials are missing."
+        )
+
+    credentials = Credentials.from_service_account_file(
+        str(credentials_path),
+        scopes=SCOPES
+    )
+
 
 sheets_service = build(
     "sheets",
