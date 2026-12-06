@@ -1,0 +1,19 @@
+
+venv/
+.env
+__pycache__/
+*.py[cod]
+.vscode/
+.streamlit/secrets.toml
+
+
+# Google credentials
+google-credentials.json
+google-credentials*.json
+gmail-oauth-credentials.json
+token.json
+
+# Application logs
+logs/
+
+.form_monitor_state.json
