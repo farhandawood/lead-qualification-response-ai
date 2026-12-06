@@ -180,4 +180,3 @@ This project is a hackathon demonstration of an AI-powered lead qualification an
 ## Author
 
 **Farhan Dawood**
-AI Agents | Business Process Automation
