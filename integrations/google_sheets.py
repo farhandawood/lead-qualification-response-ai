@@ -39,6 +39,7 @@ if not SPREADSHEET_ID:
     raise ValueError("GOOGLE_SHEET_ID is missing from environment or Streamlit secrets.")
 
 
+
 service_account_json = os.getenv("GOOGLE_SERVICE_ACCOUNT_JSON")
 
 if service_account_json:
@@ -55,6 +56,7 @@ else:
             dict(service_account_info),
             scopes=SCOPES
         )
+
     else:
         PROJECT_ROOT = Path(__file__).resolve().parents[1]
 
@@ -77,11 +79,6 @@ else:
             str(credentials_path),
             scopes=SCOPES
         )
-
-    credentials = Credentials.from_service_account_file(
-        str(credentials_path),
-        scopes=SCOPES
-    )
 
 
 sheets_service = build(
