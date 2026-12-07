@@ -1,6 +1,7 @@
 import os
 import re
 import uuid
+import json
 
 from pathlib import Path
 from datetime import datetime, timezone
@@ -38,29 +39,43 @@ if not SPREADSHEET_ID:
     raise ValueError("GOOGLE_SHEET_ID is missing from environment or Streamlit secrets.")
 
 
-service_account_info = get_streamlit_secret("gcp_service_account")
+service_account_json = os.getenv("GOOGLE_SERVICE_ACCOUNT_JSON")
 
-if service_account_info:
+if service_account_json:
     credentials = Credentials.from_service_account_info(
-        dict(service_account_info),
+        json.loads(service_account_json),
         scopes=SCOPES
     )
+
 else:
-    PROJECT_ROOT = Path(__file__).resolve().parents[1]
+    service_account_info = get_streamlit_secret("gcp_service_account")
 
-    credentials_path = Path(
-        os.getenv(
-            "GOOGLE_APPLICATION_CREDENTIALS",
-            "google-credentials.json"
+    if service_account_info:
+        credentials = Credentials.from_service_account_info(
+            dict(service_account_info),
+            scopes=SCOPES
         )
-    )
+    else:
+        PROJECT_ROOT = Path(__file__).resolve().parents[1]
 
-    if not credentials_path.is_absolute():
-        credentials_path = PROJECT_ROOT / credentials_path
+        credentials_path = Path(
+            os.getenv(
+                "GOOGLE_APPLICATION_CREDENTIALS",
+                "google-credentials.json"
+            )
+        )
 
-    if not credentials_path.exists():
-        raise FileNotFoundError(
-            "Google service account credentials are missing."
+        if not credentials_path.is_absolute():
+            credentials_path = PROJECT_ROOT / credentials_path
+
+        if not credentials_path.exists():
+            raise FileNotFoundError(
+                "Google service account credentials are missing."
+            )
+
+        credentials = Credentials.from_service_account_file(
+            str(credentials_path),
+            scopes=SCOPES
         )
 
     credentials = Credentials.from_service_account_file(

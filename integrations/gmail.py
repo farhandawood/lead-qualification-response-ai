@@ -1,4 +1,5 @@
-
+import json
+import os
 import base64
 from email.message import EmailMessage
 from pathlib import Path
@@ -31,27 +32,41 @@ SCOPES = [
 ]
 
 
+
 def get_gmail_service():
     credentials = None
+    github_token = os.getenv("GMAIL_TOKEN_JSON")
 
-    if TOKEN_FILE.exists():
+    if github_token:
+        credentials = Credentials.from_authorized_user_info(
+            json.loads(github_token),
+            SCOPES
+        )
+    elif TOKEN_FILE.exists():
         credentials = Credentials.from_authorized_user_file(
             str(TOKEN_FILE),
             SCOPES
         )
 
     if credentials and not credentials.has_scopes(SCOPES):
-        logger.warning("Existing Gmail token has insufficient permissions.")
-        credentials = None
+        raise ValueError("Gmail token has insufficient permissions.")
 
     if credentials and credentials.expired and credentials.refresh_token:
         try:
             credentials.refresh(Request())
-        except Exception:
+        except Exception as error:
             logger.exception("Gmail token refresh failed.")
-            credentials = None
+            raise RuntimeError(
+                "Unable to refresh Gmail authentication."
+            ) from error
 
     if not credentials or not credentials.valid:
+        if github_token:
+            raise RuntimeError(
+                "GitHub Gmail token is invalid or expired. "
+                "Check GMAIL_TOKEN_JSON."
+            )
+
         if not CREDENTIALS_FILE.exists():
             raise FileNotFoundError(
                 f"Gmail OAuth credentials not found: {CREDENTIALS_FILE}"
