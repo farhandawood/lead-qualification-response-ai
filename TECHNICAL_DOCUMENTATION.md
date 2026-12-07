@@ -13,7 +13,7 @@ The current hackathon build demonstrates this workflow using Google Forms as the
 
 The system is intended to be customizable for different businesses. Business-specific configuration can include company information, products and services, target customers, qualification rules, response tone, and communication guidelines. The current demo uses sample business context/instructions; a real deployment should replace these with the individual business's approved information and knowledge sources. The current implementation should not be interpreted as already having live integrations with every social or messaging platform.
 
-## 2. Live Demo & Project Links
+## Live Demo & Project Links
 
 Judges can explore and test the Lead Qualification & Response AI through the following resources:
 
