@@ -36,8 +36,7 @@ Submit a test business inquiry to trigger the automated lead qualification and r
 Please allow a few minutes for the automated workflow to complete.
 
 ### Technical Walkthrough
-The end-to-end demonstration video will be added here once available.
-
+Watch the Technical Walkthrough on YouTube: https://youtu.be/IFC_y8Gy7RY
 
 
 ## Hackathon Infrastructure vs. Business Deployment
