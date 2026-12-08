@@ -23,7 +23,7 @@ Judges can explore and test the Lead Qualification & Response AI through the fol
 View processed leads, AI qualification results, recommended actions, generated responses, and email execution statuses.
 
 ### Live Lead Submission Form
-[Open the Google Form](https://forms.gle/QYjE9nvHWHMTvh6L6)
+The full technical documentation, including the live demo intake form link, has been provided in the Additional Information section for judges.
 
 Submit a test business inquiry to trigger the automated lead qualification and response workflow.
 
